@@ -1,0 +1,19 @@
+# Junta os pedacos do .zip que o site elgstudios.com enviou para o rascunho da release.
+# O rascunho so vira release publica quando a pintura e aprovada no site.
+name: Montar livery
+on:
+  repository_dispatch:
+    types: [montar-livery]
+permissions:
+  contents: write
+concurrency: livery-${{ github.event.client_payload.release_id }}
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/montar_livery.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PEDIDO: ${{ toJSON(github.event.client_payload) }}
